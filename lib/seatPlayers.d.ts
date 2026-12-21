@@ -10,6 +10,10 @@ import World from '@civ-clone/core-world/World';
  * Seat each client's player in a new `world`, one after another in the order the clients were registered: the player
  *  chooses a civilization and a leader (unless they were chosen already), a `PickStartTile` rule picks its start tile
  *  and the `Spawn` rules give it its units there. The promise settles once every player is seated.
+ *
+ * A player choosing a civilization chooses from those the `CivilizationAllowed` rules let play on `world` beside the
+ *  civilizations chosen already, those chosen before the world was built included. If they allow none, the choice is
+ *  from every civilization left, as it is with no such rule.
  */
 export declare const seatPlayers: (
   world: World,
