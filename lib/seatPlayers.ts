@@ -5,6 +5,10 @@ import { ClientRegistry } from '@civ-clone/core-client/ClientRegistry';
 import { LeaderRegistry } from '@civ-clone/core-civilization/LeaderRegistry';
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import { TraitRegistry } from '@civ-clone/core-civilization/TraitRegistry';
+import {
+  allowedCivilizations,
+  mapToPlay,
+} from '@civ-clone/core-world-generator/Rules/CivilizationAllowed';
 import ChoiceMeta from '@civ-clone/core-client/ChoiceMeta';
 import Civilization from '@civ-clone/core-civilization/Civilization';
 import Client from '@civ-clone/core-client/Client';
@@ -18,6 +22,10 @@ import World from '@civ-clone/core-world/World';
  * Seat each client's player in a new `world`, one after another in the order the clients were registered: the player
  *  chooses a civilization and a leader (unless they were chosen already), a `PickStartTile` rule picks its start tile
  *  and the `Spawn` rules give it its units there. The promise settles once every player is seated.
+ *
+ * A player choosing a civilization chooses from those the `CivilizationAllowed` rules let play on `world` beside the
+ *  civilizations chosen already, those chosen before the world was built included. If they allow none, the choice is
+ *  from every civilization left, as it is with no such rule.
  */
 export const seatPlayers = (
   world: World,
@@ -29,7 +37,9 @@ export const seatPlayers = (
   traitRegistry: TraitRegistry,
   ruleRegistry: RuleRegistry
 ): Promise<void> => {
-  const usedStartSquares: Tile[] = [];
+  const usedStartSquares: Tile[] = [],
+    map = mapToPlay(world),
+    chosen: (typeof Civilization)[] = [];
 
   // A civilization or leader chosen before the world is built (a game set up seat by seat, civ-clone/web-renderer#604)
   //  is kept, and taken out of the choice before anyone else picks, so that a player choosing at random can't take
@@ -50,6 +60,7 @@ export const seatPlayers = (
       return;
     }
 
+    chosen.push(civilization.sourceClass());
     civilizationRegistry.unregister(civilization.sourceClass());
 
     const leader = civilization.leader();
@@ -67,12 +78,15 @@ export const seatPlayers = (
         let civilization = chosenCivilization(player);
 
         if (civilization === null) {
-          const CivilizationChoice = await client.chooseFromList(
-            new ChoiceMeta(
-              civilizationRegistry.entries(),
-              'choose-civilization'
-            )
-          );
+          const left =
+              civilizationRegistry.entries() as (typeof Civilization)[],
+            allowed = allowedCivilizations(left, chosen, map, ruleRegistry),
+            CivilizationChoice = await client.chooseFromList(
+              new ChoiceMeta(
+                allowed.length > 0 ? allowed : left,
+                'choose-civilization'
+              )
+            );
 
           civilization = new CivilizationChoice(
             attributeRegistry,
@@ -81,6 +95,7 @@ export const seatPlayers = (
 
           player.setCivilization(civilization);
 
+          chosen.push(civilization.sourceClass());
           civilizationRegistry.unregister(civilization.sourceClass());
         }
 

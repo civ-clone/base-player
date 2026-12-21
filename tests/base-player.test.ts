@@ -3,6 +3,7 @@ import { describe, it } from 'mocha';
 import Added from '@civ-clone/core-player/Rules/Added';
 import Civilization from '@civ-clone/core-civilization/Civilization';
 import Client from '@civ-clone/core-client/Client';
+import CivilizationAllowed from '@civ-clone/core-world-generator/Rules/CivilizationAllowed';
 import Defeated from '@civ-clone/core-player/Rules/Defeated';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
@@ -36,6 +37,13 @@ class Others extends Civilization {}
 class Other extends Leader {
   static civilization(): typeof Civilization {
     return Others;
+  }
+}
+
+class Neighbours extends Civilization {}
+class Neighbour extends Leader {
+  static civilization(): typeof Civilization {
+    return Neighbours;
   }
 }
 
@@ -387,5 +395,73 @@ describe('seatPlayers', (): void => {
     expect(preset.civilization()).equal(presetCivilization);
     expect(game.civilizations.entries()).eql([]);
     expect(game.leaders.entries()).eql([]);
+  });
+
+  const seatWith = async (
+    allowed: (
+      CivilizationType: typeof Civilization,
+      chosen: (typeof Civilization)[]
+    ) => boolean
+  ): Promise<string[]> => {
+    const game = new Game(),
+      world = await generateWorld(undefined, game.rules),
+      chooser = new Player(game.rules),
+      preset = new Player(game.rules),
+      presetCivilization = new Others(game.attributes, game.cityNames),
+      offered: string[] = [],
+      client = new Client(chooser, () => 0),
+      choose = client.chooseFromList.bind(client);
+
+    client.chooseFromList = (async (meta: any) => {
+      if (meta.key() === 'choose-civilization') {
+        offered.push(
+          ...meta.choices().map((choice: any) => choice.value().name)
+        );
+      }
+
+      return choose(meta);
+    }) as any;
+
+    preset.setCivilization(presetCivilization);
+    presetCivilization.setLeader(new Other(game.traits));
+
+    game.civilizations.register(Testers, Others, Neighbours);
+    game.leaders.register(Tester, Other, Neighbour);
+    game.clients.register(client, new Client(preset, () => 0));
+    game.rules.register(
+      new CivilizationAllowed(new Effect(allowed)),
+      new PickStartTile(
+        new Effect(
+          (world: World, player: Player, used: Tile[]): Tile =>
+            world.get(used.length, 0)
+        )
+      )
+    );
+
+    await seatPlayers(
+      world,
+      game.clients,
+      game.civilizations,
+      game.leaders,
+      game.attributes,
+      game.cityNames,
+      game.traits,
+      game.rules
+    );
+
+    return offered;
+  };
+
+  it('offers only the civilizations allowed beside those chosen, a preset one included', async (): Promise<void> => {
+    expect(
+      await seatWith(
+        (CivilizationType, chosen): boolean =>
+          !(CivilizationType === Neighbours && chosen.includes(Others))
+      )
+    ).eql(['Testers']);
+  });
+
+  it('offers every civilization left when none is allowed', async (): Promise<void> => {
+    expect(await seatWith((): boolean => false)).eql(['Testers', 'Neighbours']);
   });
 });
