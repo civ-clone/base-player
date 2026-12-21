@@ -43,7 +43,7 @@
     "@civ-clone/core-rule": "^0.1.5",
     "@civ-clone/core-terrain": "^0.1.0",
     "@civ-clone/core-unit": "^0.1.0",
-    "@civ-clone/core-world": "^0.1.10",
+    "@civ-clone/core-world": "^0.1.25",
     "@civ-clone/core-world-generator": "^0.1.12",
     "@civ-clone/core-yield": "^0.1.0"
   }
