@@ -40,9 +40,15 @@ export const destroyUnits = (
 
   defeatedRules.forEach(([rule]) => rule.disable());
 
-  unitRegistry
-    .getByPlayer(player)
-    .forEach((unit) => unit.destroy(defeatingPlayer));
+  unitRegistry.getByPlayer(player).forEach((unit) => {
+    // Gone already with another in the list, as a ship's cargo goes down with it: once is enough
+    //  (civ-clone/web-renderer#2376).
+    if (unit.destroyed()) {
+      return;
+    }
+
+    unit.destroy(defeatingPlayer);
+  });
 
   defeatedRules.forEach(([rule, enabled]) => {
     if (!enabled) {

@@ -6,6 +6,7 @@ import Client from '@civ-clone/core-client/Client';
 import CivilizationAllowed from '@civ-clone/core-world-generator/Rules/CivilizationAllowed';
 import Defeated from '@civ-clone/core-player/Rules/Defeated';
 import Effect from '@civ-clone/core-rule/Effect';
+import Engine from '@civ-clone/core-engine/Engine';
 import { Game } from '@civ-clone/core-game';
 import Leader from '@civ-clone/core-civilization/Leader';
 import PickStartTile from '@civ-clone/core-world-generator/Rules/PickStartTile';
@@ -15,12 +16,19 @@ import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Spawn from '@civ-clone/core-player/Rules/Spawn';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
+import TransportManifest from '@civ-clone/core-unit-transport/TransportManifest';
+import TransportRegistry from '@civ-clone/core-unit-transport/TransportRegistry';
 import Unit from '@civ-clone/core-unit/Unit';
+import UnitImprovementRegistry from '@civ-clone/core-unit-improvement/UnitImprovementRegistry';
+import UnitLossRegistry from '@civ-clone/core-unit/UnitLossRegistry';
+import UnitRegistry from '@civ-clone/core-unit/UnitRegistry';
+import { Water } from '@civ-clone/core-terrain/Types';
 import World from '@civ-clone/core-world/World';
 import addPlayer from '../lib/addPlayer';
 import { expect } from 'chai';
 import { generateWorld } from '@civ-clone/core-world/tests/lib/buildWorld';
 import isDefeated from '../lib/isDefeated';
+import lifecycleRules from '@civ-clone/base-unit-lifecycle/lib/lifecycleRules';
 import rankStartTiles from '../lib/startTiles';
 import revealTile from '../lib/revealTile';
 import seatPlayers from '../lib/seatPlayers';
@@ -210,6 +218,56 @@ describe('defeat', (): void => {
     ]);
     expect(on.enabled()).true;
     expect(off.enabled()).false;
+  });
+
+  // civ-clone/web-renderer#2376
+  it("announces and counts a ship's cargo once when it goes down with the ship", (): void => {
+    const ruleRegistry = new RuleRegistry(),
+      engine = new Engine(),
+      transportRegistry = new TransportRegistry(),
+      unitLossRegistry = new UnitLossRegistry(),
+      unitRegistry = new UnitRegistry(),
+      player = new Player(ruleRegistry),
+      sea = { terrain: () => new Water() } as unknown as Tile,
+      [ship, cargo] = [Founder, Fighter].map(
+        (UnitType) => new UnitType(null, player, sea, ruleRegistry)
+      ),
+      announced: string[] = [];
+
+    ruleRegistry.register(
+      ...lifecycleRules(
+        'test',
+        {
+          engine,
+          ruleRegistry,
+          transportRegistry,
+          unitImprovementRegistry: new UnitImprovementRegistry(),
+          unitLossRegistry,
+          unitRegistry,
+        },
+        {
+          ActiveUnit: class {} as never,
+          InactiveUnit: class {} as never,
+          removedOnActivate: [],
+          stowable: [],
+          shortfallFactor: 1,
+        }
+      ).destroyed
+    );
+    engine.on('unit:destroyed', (unit: Unit): void => {
+      announced.push(unit.id());
+    });
+    unitRegistry.register(ship, cargo);
+    transportRegistry.register(
+      new TransportManifest(ship as never, cargo, sea)
+    );
+
+    destroyUnits(player, new Player(ruleRegistry), ruleRegistry, unitRegistry);
+
+    expect(announced).eql([ship.id(), cargo.id()]);
+    expect(
+      unitLossRegistry.getByPlayer(player).map((unitLoss) => unitLoss.count())
+    ).eql([1, 1]);
   });
 });
 
