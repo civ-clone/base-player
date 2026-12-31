@@ -11,6 +11,7 @@ import Lost from '@civ-clone/core-city/Rules/Lost';
 import MandatoryPlayerAction from '@civ-clone/core-player/MandatoryPlayerAction';
 import Player from '@civ-clone/core-player/Player';
 import { expect } from 'chai';
+import playerAction from '../lib/rules/playerAction';
 import playerRules from '../lib/playerRules';
 import playerTurnEvents from '../lib/playerEvents';
 
@@ -26,7 +27,7 @@ const setUp = () => {
         return player;
       };
 
-    game.rules.register(...playerRules('a-game', game, []));
+    game.rules.register(...playerRules('a-game', game));
     game.engine.on('player:defeated', (...args: unknown[]) =>
       told.push(['player:defeated', args])
     );
@@ -43,9 +44,7 @@ const setUp = () => {
 
 describe('playerRules', (): void => {
   it('should name each rule for the rule set, in the order they have always been in', (): void => {
-    expect(
-      playerRules('a-game', new Game(), []).map((rule) => rule.id())
-    ).to.eql([
+    expect(playerRules('a-game', new Game()).map((rule) => rule.id())).to.eql([
       'a-game:city/lost/defeat-when-last-city',
       'a-game:player/action/end-turn',
       'a-game:player/added/emit',
@@ -116,6 +115,15 @@ describe('playerRules', (): void => {
       .forEach((rule) => rule.id() !== null && rule.disable());
     expect(one.human.actions().length).to.equal(0);
     expect(other.human.actions().length).to.equal(1);
+  });
+});
+
+describe('playerAction', (): void => {
+  it('should give the one rule each time it is asked for a rule set’s', (): void => {
+    const getRules = playerAction('a-game');
+
+    expect(getRules()[0] === getRules()[0]).to.equal(true);
+    expect(getRules()[0] === playerAction('a-game')()[0]).to.equal(false);
   });
 });
 
