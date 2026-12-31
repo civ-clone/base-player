@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/base-player",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "A player's lifecycle: joining a game, being seated with a start tile and starting units, taking turns, seeing tiles, and being defeated.",
   "repository": "git@github.com:civ-clone/base-player.git",
   "keywords": [
@@ -45,6 +45,7 @@
     "@civ-clone/core-player-world": "^0.1.0",
     "@civ-clone/core-rule": "^0.1.5",
     "@civ-clone/core-terrain": "^0.1.0",
+    "@civ-clone/core-tile-improvement": "^0.1.0",
     "@civ-clone/core-unit": "^0.1.0",
     "@civ-clone/core-world": "^0.1.25",
     "@civ-clone/core-world-generator": "^0.1.12",

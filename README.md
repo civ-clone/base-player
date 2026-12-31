@@ -36,6 +36,11 @@ A player's lifecycle, as a library for a ruleset's player rules:
 - `lib/events`: `emitAdded(player, engine)`, `emitVisibilityChanged(tile, player, engine)` and
   `emitDefeated(player, defeatingPlayer, engine)`, for clients.
 
-A library: it registers no rules. The ruleset decides the start terrains and weights, the starting units, which unit
+- `lib/playerRules`: `playerRules(prefix, game, yields)`, the rules every rule set has for all of this, each under the
+  rule set's own prefix (`civ1-player:player/defeated/emit`): it registers what they're given, with its own rules for
+  who starts where and with what.
+- `lib/playerEvents`: `playerTurnEvents(game)`, the [event, handler] pairs for the end and start of a player's turn.
+
+A library: it registers no rules itself. The ruleset decides the start terrains and weights, the starting units, which unit
 keeps a player in the game, the order players move in, its base yields, and when each of these runs. See
 `civ1-player` for Civilization's.
