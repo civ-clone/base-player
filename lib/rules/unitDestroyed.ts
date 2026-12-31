@@ -53,7 +53,7 @@ export const unitDestroyed =
         ),
         new Effect((unit: Unit, destroyingPlayer: Player | null): void => {
           // Checked here rather than as a `Criterion`: every `Criterion` is evaluated before any `Effect` runs, and an
-          //  earlier `Effect` of this same rule set can be what defeats the player. the city rules disband the units a
+          //  earlier `Effect` of this same rule set can be what defeats the player. The city rules disband the units a
           //  captured or destroyed city supported, and when it was the player's last, the first of those to go defeats the
           //  player, taking the rest with it; defeating it again here brought another civilization back for each
           //  (civ-clone/web-renderer#600).
