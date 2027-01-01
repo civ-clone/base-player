@@ -104,6 +104,6 @@ describe('worldRules', (): void => {
 
     expect(failed.events.slice(-2)).eql(['seated', 'game:start']);
     expect(unseated.events).eql(['world:built', 'game:start']);
-    expect(failed.reported.length + unseated.reported.length).equal(2);
+    expect([failed.reported.length, unseated.reported.length]).eql([1, 1]);
   });
 });

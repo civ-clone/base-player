@@ -62,15 +62,20 @@ export const worldRules = (
     new Effect((world: World): void => {
       engine.emit('world:generate-start-tiles');
 
-      seatPlayers(
-        world,
-        clients,
-        civilizations,
-        leaders,
-        attributes,
-        cityNames,
-        traits,
-        rules
+      // Made a promise of, so that what's thrown at once is caught as well.
+      new Promise<void>((resolve): void =>
+        resolve(
+          seatPlayers(
+            world,
+            clients,
+            civilizations,
+            leaders,
+            attributes,
+            cityNames,
+            traits,
+            rules
+          )
+        )
       )
         .then((): void =>
           seated?.(
