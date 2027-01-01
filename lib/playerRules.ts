@@ -1,4 +1,5 @@
 import { Game } from '@civ-clone/core-game';
+import IsOut from './IsOut';
 import Rule from '@civ-clone/core-rule/Rule';
 import cityLost from './rules/cityLost';
 import playerAction from './rules/playerAction';
@@ -34,9 +35,15 @@ export const playerRules = (
     | 'playerWorlds'
     | 'rules'
     | 'units'
-  >
+  >,
+  {
+    isOut = null,
+  }: {
+    /** Who's out with the loss of a city or a unit: as `isDefeatedWithFounders` has it, if a rule set doesn't say. */
+    isOut?: IsOut | null;
+  } = {}
 ): Rule<any, any>[] => [
-  ...cityLost(prefix)(cities, rules, units, clients, players),
+  ...cityLost(prefix)(cities, rules, units, clients, players, isOut),
   ...playerAction(prefix)(),
   ...playerAdded(prefix)(engine),
   ...playerDefeated(prefix)(currentPlayers, players, rules, units, engine),
@@ -45,7 +52,7 @@ export const playerRules = (
   ...tileImprovementBuilt(prefix)(players, playerWorlds),
   ...tileImprovementPillaged(prefix)(players, playerWorlds),
   ...tileImprovementRemoved(prefix)(players, playerWorlds),
-  ...unitDestroyed(prefix)(cities, rules, units, clients, players),
+  ...unitDestroyed(prefix)(cities, rules, units, clients, players, isOut),
   ...unitVisibility(prefix)(playerWorlds),
 ];
 

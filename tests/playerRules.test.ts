@@ -25,7 +25,7 @@ import playerAction from '../lib/rules/playerAction';
 import playerRules from '../lib/playerRules';
 import playerTurnEvents from '../lib/playerEvents';
 
-const setUp = () => {
+const setUp = (options: Parameters<typeof playerRules>[2] = {}) => {
     const game = new Game(),
       told: [string, unknown[]][] = [],
       addPlayer = (ClientType: typeof Client | typeof AIClient): Player => {
@@ -37,7 +37,7 @@ const setUp = () => {
         return player;
       };
 
-    game.rules.register(...playerRules('a-game', game));
+    game.rules.register(...playerRules('a-game', game, options));
     game.engine.on('player:defeated', (...args: unknown[]) =>
       told.push(['player:defeated', args])
     );
@@ -91,6 +91,30 @@ describe('playerRules', (): void => {
     expect(told.length).to.equal(1);
     expect(told[0][1][0] === computer).to.equal(true);
     expect(told[0][1][1] === human).to.equal(true);
+  });
+
+  it('should go by the rule set’s own answer to who’s out, of whatever is lost', (): void => {
+    const asked: unknown[] = [];
+    let out = false;
+
+    const { computer, game, human } = setUp({
+        isOut: (player, leaving) => {
+          asked.push(leaving);
+
+          return player === computer && out;
+        },
+      }),
+      city = cityOf(computer),
+      unit: any = { player: () => computer, destroyed: () => true };
+
+    game.rules.process(Lost, city, computer, human);
+    game.rules.process(Destroyed, unit, human);
+    expect(game.players.includes(computer)).to.equal(true);
+
+    out = true;
+    game.rules.process(Destroyed, unit, human);
+    expect(game.players.includes(computer)).to.equal(false);
+    expect(asked[0] === city && asked[1] === unit).to.equal(true);
   });
 
   it('should leave the barbarians in it, whatever they lose', (): void => {
