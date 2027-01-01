@@ -9,7 +9,7 @@ import Player from '@civ-clone/core-player/Player';
 import Spawn from '@civ-clone/core-player/Rules/Spawn';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
-import { generateWorld } from '@civ-clone/simple-world-generator/tests/lib/buildWorld';
+import { generateWorld } from '@civ-clone/core-world/tests/lib/buildWorld';
 import worldRules from '../lib/worldRules';
 
 class Settled extends Civilization {}
