@@ -53,7 +53,7 @@ export const worldRules = (
       players
         .entries()
         .forEach((player: Player): void =>
-          playerWorlds.register(new PlayerWorld(player, world))
+          playerWorlds.register(new PlayerWorld(player, world, rules))
         )
     )
   ),
