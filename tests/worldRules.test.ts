@@ -7,6 +7,7 @@ import Leader from '@civ-clone/core-civilization/Leader';
 import PickStartTile from '@civ-clone/core-world-generator/Rules/PickStartTile';
 import Player from '@civ-clone/core-player/Player';
 import Spawn from '@civ-clone/core-player/Rules/Spawn';
+import VisibilityChanged from '@civ-clone/core-player-world/Rules/VisibilityChanged';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
 import { generateWorld } from '@civ-clone/core-world/tests/lib/buildWorld';
@@ -82,18 +83,31 @@ describe('worldRules', (): void => {
   it('should seat everybody in a view of the world of their own, and start the game', async (): Promise<void> => {
     let given: unknown[] = [];
 
+    let seen = 0;
+
     const { events, game, player, reported, world } = await begin(
       (...args): void => {
         given = args;
       }
     );
 
+    game.rules.register(
+      new VisibilityChanged(
+        new Effect((): void => {
+          seen++;
+        })
+      )
+    );
     expect(events).eql(['world:built', 'spawned', 'seated', 'game:start']);
     expect(given[0] === world).true;
     expect((given[1] as Player[])[0] === player).true;
     expect(player.civilization()).instanceOf(Settled);
     expect(game.playerWorlds.getByPlayer(player).player() === player).true;
     expect(reported).eql([]);
+
+    // Told to this game's own rules.
+    game.playerWorlds.getByPlayer(player).register(world.get(1, 1));
+    expect(seen).greaterThan(0);
   });
 
   it('should start the game whatever happens, and say what did', async (): Promise<void> => {
