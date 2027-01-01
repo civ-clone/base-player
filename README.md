@@ -39,6 +39,9 @@ A player's lifecycle, as a library for a ruleset's player rules:
 - `lib/rules/*`: the rules every rule set has for all of this. Each file takes the rule set's prefix, for the rules' ids,
   and gives its `getRules`: `cityLost('civ2-player')(cityRegistry, …)`, with the default game's registries by default.
 - `lib/playerRules`: `playerRules(prefix, game)`, all of those for a game.
+- `lib/worldRules`: `worldRules(prefix, game, { seated? })`, what happens once a new game's world is built: everybody has a
+  view of it, they're seated (`lib/seatPlayers`), `seated(world, players)` does what the rule set does for the start as a
+  whole, and the game starts, whatever went wrong before.
 - `lib/playerEvents`: `playerTurnEvents(game)`, the [event, handler] pairs for the end and start of a player's turn.
 
 A library: it registers no rules itself. The ruleset decides the start terrains and weights, the starting units, which unit
