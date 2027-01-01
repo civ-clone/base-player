@@ -39,7 +39,8 @@ A player's lifecycle, as a library for a ruleset's player rules:
 - `lib/rules/*`: the rules every rule set has for all of this. Each file takes the rule set's prefix, for the rules' ids,
   and gives its `getRules`: `cityLost('civ2-player')(cityRegistry, …)`, with the default game's registries by default.
 - `lib/playerRules`: `playerRules(prefix, game, { isOut? })`, all of those for a game. `isOut(player, leaving)` is the rule
-  set's own answer to whether somebody is out of the game now they've lost `leaving`, a city or a unit.
+  set's own answer to whether somebody is out of the game now they've lost `leaving`, a city or a unit,
+  which the registries may still have.
 - `lib/worldRules`: `worldRules(prefix, game, { seated? })`, what happens once a new game's world is built: everybody has a
   view of it, they're seated (`lib/seatPlayers`), `seated(world, players)` does what the rule set does for the start as a
   whole, and the game starts, whatever went wrong before.
