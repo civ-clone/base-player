@@ -7,7 +7,7 @@ import Leader from '@civ-clone/core-civilization/Leader';
 import PickStartTile from '@civ-clone/core-world-generator/Rules/PickStartTile';
 import Player from '@civ-clone/core-player/Player';
 import Spawn from '@civ-clone/core-player/Rules/Spawn';
-import VisibilityChanged from '@civ-clone/core-player-world/Rules/VisibilityChanged';
+import VisibilityChanged from '@civ-clone/core-player-world/Rules/Player/VisibilityChanged';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
 import { generateWorld } from '@civ-clone/core-world/tests/lib/buildWorld';
