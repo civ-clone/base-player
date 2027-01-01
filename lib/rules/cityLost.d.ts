@@ -4,6 +4,7 @@ import { PlayerRegistry } from '@civ-clone/core-player/PlayerRegistry';
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import Lost from '@civ-clone/core-city/Rules/Lost';
+import IsOut from '../IsOut';
 export declare const cityLost: (
   prefix: string
 ) => (
@@ -11,6 +12,7 @@ export declare const cityLost: (
   ruleRegistry?: RuleRegistry,
   unitRegistry?: UnitRegistry,
   clientRegistry?: ClientRegistry,
-  playerRegistry?: PlayerRegistry
+  playerRegistry?: PlayerRegistry,
+  isOut?: IsOut | null
 ) => Lost[];
 export default cityLost;

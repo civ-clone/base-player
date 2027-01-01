@@ -24,6 +24,7 @@ import Effect from '@civ-clone/core-rule/Effect';
 import Lost from '@civ-clone/core-city/Rules/Lost';
 import Player from '@civ-clone/core-player/Player';
 import { defeat } from '../defeat';
+import IsOut from '../IsOut';
 import isDefeated from '../isDefeatedWithFounders';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 
@@ -37,7 +38,8 @@ export const cityLost =
     ruleRegistry: RuleRegistry = ruleRegistryInstance,
     unitRegistry: UnitRegistry = unitRegistryInstance,
     clientRegistry: ClientRegistry = clientRegistryInstance,
-    playerRegistry: PlayerRegistry = playerRegistryInstance
+    playerRegistry: PlayerRegistry = playerRegistryInstance,
+    isOut: IsOut | null = null
   ): Lost[] =>
     [
       new Lost(
@@ -46,8 +48,10 @@ export const cityLost =
         new Criterion(
           (city: City, player: Player): boolean => !isBarbarian(player)
         ),
-        new Criterion((city: City, player: Player): boolean =>
-          isDefeated(player, cityRegistry, unitRegistry, clientRegistry, city)
+        new Criterion(
+          (city: City, player: Player): boolean =>
+            isOut?.(player, city) ??
+            isDefeated(player, cityRegistry, unitRegistry, clientRegistry, city)
         ),
         // `defeat` passes over a player already out: the city rules disband the units a lost city supported, and when it was
         //  the player's last, the first of those to go can be what defeats them (civ-clone/web-renderer#600).

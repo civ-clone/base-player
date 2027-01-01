@@ -23,6 +23,7 @@ import Destroyed from '@civ-clone/core-unit/Rules/Destroyed';
 import Effect from '@civ-clone/core-rule/Effect';
 import Player from '@civ-clone/core-player/Player';
 import { defeat } from '../defeat';
+import IsOut from '../IsOut';
 import isDefeated from '../isDefeatedWithFounders';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -34,22 +35,25 @@ export const unitDestroyed =
     ruleRegistry: RuleRegistry = ruleRegistryInstance,
     unitRegistry: UnitRegistry = unitRegistryInstance,
     clientRegistry: ClientRegistry = clientRegistryInstance,
-    playerRegistry: PlayerRegistry = playerRegistryInstance
+    playerRegistry: PlayerRegistry = playerRegistryInstance,
+    isOut: IsOut | null = null
   ): Destroyed[] =>
     [
       new Destroyed(
         `${prefix}:unit/destroyed/defeat-when-no-cities`,
         // Barbarians are never defeated (civ-clone/web-renderer#169).
         new Criterion((unit: Unit): boolean => !isBarbarian(unit.player())),
-        new Criterion((unit: Unit): boolean =>
-          isDefeated(
-            unit.player(),
-            cityRegistry,
-            unitRegistry,
-            clientRegistry,
-            unit,
-            true
-          )
+        new Criterion(
+          (unit: Unit): boolean =>
+            isOut?.(unit.player(), unit) ??
+            isDefeated(
+              unit.player(),
+              cityRegistry,
+              unitRegistry,
+              clientRegistry,
+              unit,
+              true
+            )
         ),
         new Effect((unit: Unit, destroyingPlayer: Player | null): void => {
           // Checked here rather than as a `Criterion`: every `Criterion` is evaluated before any `Effect` runs, and an
